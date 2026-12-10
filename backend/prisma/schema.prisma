@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                Int     @id @default(autoincrement())
+  name              String
+  email             String  @unique
+  password          String
+  role              String
+  status            String  @default("ACTIVE")
+  mustResetPassword Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  patientAppointments Appointment[] @relation("PatientAppointments")
+  doctorAppointments  Appointment[] @relation("DoctorAppointments")
+
+  medicalRecordsAsPatient MedicalRecord[] @relation("PatientMedicalRecords")
+  medicalRecordsAsDoctor  MedicalRecord[] @relation("DoctorMedicalRecords")
+
+  activationTokens PatientActivationToken[]
+
+  importHistories ImportHistory[]
+
+  notifications Notification[]
+
+  doctorAvailabilities DoctorAvailability[]
+}
+
+// ==================================================
+// DOCTOR AVAILABILITY
+// ==================================================
+//
+// Stores the regular working hours for each doctor.
+//
+// dayOfWeek:
+// 0 = Sunday
+// 1 = Monday
+// 2 = Tuesday
+// 3 = Wednesday
+// 4 = Thursday
+// 5 = Friday
+// 6 = Saturday
+//
+// A doctor can have multiple availability periods
+// on the same day.
+//
+// Example:
+// Monday 9:00 AM - 12:00 PM
+// Monday 1:00 PM - 4:00 PM
+// ==================================================
+
+model DoctorAvailability {
+  id Int @id @default(autoincrement())
+
+  doctorId Int
+
+  dayOfWeek Int
+
+  startTime String
+
+  endTime String
+
+  isActive Boolean @default(true)
+
+  doctor User @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId])
+  @@index([doctorId, dayOfWeek])
+}
+
+model Appointment {
+  id              Int      @id @default(autoincrement())
+  patientId       Int
+  doctorId        Int
+  appointmentDate DateTime
+  reason          String?
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+
+  patient User @relation("PatientAppointments", fields: [patientId], references: [id])
+  doctor  User @relation("DoctorAppointments", fields: [doctorId], references: [id])
+
+  medicalRecord MedicalRecord?
+}
+
+model MedicalRecord {
+  id            Int  @id @default(autoincrement())
+  patientId     Int
+  doctorId      Int
+  appointmentId Int? @unique
+
+  diagnosis   String?
+  symptoms    String?
+  treatment   String?
+  medications String?
+  notes       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patient     User         @relation("PatientMedicalRecords", fields: [patientId], references: [id])
+  doctor      User         @relation("DoctorMedicalRecords", fields: [doctorId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+}
+
+// ==================================================
+// PATIENT ACTIVATION TOKEN
+// ==================================================
+
+model PatientActivationToken {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ==================================================
+// IMPORT HISTORY
+// ==================================================
+
+model ImportHistory {
+  id Int @id @default(autoincrement())
+
+  fileName String
+
+  importType String
+
+  totalRecords Int
+
+  successfulRecords Int
+
+  duplicateRecords Int
+
+  failedRecords Int
+
+  status String
+
+  createdBy Int
+
+  user User @relation(fields: [createdBy], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([createdBy])
+  @@index([createdAt])
+}
+
+// ==================================================
+// NOTIFICATIONS
+// ==================================================
+
+model Notification {
+  id Int @id @default(autoincrement())
+
+  userId Int
+
+  type String
+
+  title String
+
+  message String
+
+  isRead Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
