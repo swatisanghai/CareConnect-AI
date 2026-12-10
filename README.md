@@ -187,7 +187,15 @@ The model name and connection settings should match the configuration used in th
 
 ## Screenshots
 
-Screenshots of the application will be added here to demonstrate the user interface and major features.
+<img width="1512" height="697" alt="Admin dashboard image" src="https://github.com/user-attachments/assets/c4145acb-e4db-4392-8996-0a420bd378c9" />
+
+## Database Design
+
+### Entity Relationship Diagram (ERD)
+
+The following diagram illustrates the database structure,
+including the seven models and their relationships.
+
 
 ## Future Enhancements
 
