@@ -193,8 +193,11 @@ The model name and connection settings should match the configuration used in th
 
 ### Entity Relationship Diagram (ERD)
 
-The following diagram illustrates the database structure,
-including the seven models and their relationships.
+**Image file:** [Db diagram for careconnect AI.png](https://github.com/swatisanghai/CareConnect-AI/blob/main/Db%20diagram%20for%20careconnect%20AI.png)
+
+The diagram below illustrates the database structure and relationships between the seven Prisma models used in CareConnect AI.
+
+![CareConnect AI Database ERD](https://github.com/swatisanghai/CareConnect-AI/blob/main/Db%20diagram%20for%20careconnect%20AI.png)
 
 
 ## Future Enhancements
